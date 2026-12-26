@@ -1,0 +1,25 @@
+#cloud-config
+package_update: true
+
+packages:
+  - docker.io
+  - git
+
+users:
+  - name: aluno
+    groups: [sudo, docker]
+    sudo: ["ALL=(ALL) NOPASSWD:ALL"]
+    shell: /bin/bash
+
+write_files:
+  - path: /home/aluno/bem-vindo.txt
+    content: |
+      Bem-vindo ao laboratorio Cloud-init!
+      Esta maquina foi configurada automaticamente.
+      Docker e Git estao instalados.
+    permissions: '0644'
+
+runcmd:
+  - [systemctl, enable, --now, docker]
+  - [chown, -R, aluno:aluno, /home/aluno]
+  - [docker, run, -d, --name, grafana, -p, 3000:3000, grafana/grafana:latest]
